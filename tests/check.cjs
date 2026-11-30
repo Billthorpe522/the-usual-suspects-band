@@ -14,12 +14,12 @@ for (const [,src] of html.matchAll(/(?:src|href)="([^"#:]+)"/g)) {
 }
 const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert.equal(schema['@graph'][0].url, 'https://playtheusualsuspects.com/');
-const cards = [...html.matchAll(/<article class="show-card" id="([^"]+)" data-start="([^"]+)" data-end="([^"]+)">([\s\S]*?)<\/article>/g)].map(m => ({
-  id:m[1],dataset:{start:m[2],end:m[3]},hidden:false,
-  querySelector(selector) { return {textContent: selector === '.show-venue' ? 'Test venue' : 'Saturday · 8:00 PM – 11:00 PM · Address'}; }
+const cards = [...html.matchAll(/<article class="show-card" id="([^"]+)"([^>]+)>([\s\S]*?)<\/article>/g)].map(m => ({
+  id:m[1],dataset:Object.fromEntries([...m[2].matchAll(/data-([\w-]+)="([^"]+)"/g)].map(([,key,value])=>[key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),value])),hidden:false,
+  querySelector(selector) { return {textContent: m[3].match(new RegExp('class="'+selector.slice(1)+'">([^<]+)'))[1]}; }
 }));
 assert.equal(cards.length, 3);
-cards.forEach(c=>assert(Date.parse(c.dataset.end)>Date.parse(c.dataset.start)));
+cards.forEach(c=>assert(Date.parse(c.dataset.end || c.dataset.hideAfter)>Date.parse(c.dataset.start)));
 const frankfort = cards.find(c=>c.id==='show-7');
 const frankfortEvent = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#show-7');
 assert.equal(frankfortEvent.startDate, frankfort.dataset.start);
@@ -52,7 +52,8 @@ assert.equal(frankfort.hidden,false);
 context.refreshShows(Date.parse('2027-04-04T03:30:00Z'));
 assert.equal(hero.href,'#book');
 assert(cards.every(c=>c.hidden));
-// December 5 is CST: 8 PM local is December 6 at 02:00 UTC.
+// December 5 is CST: 9 PM local is December 6 at 03:00 UTC.
+// Midnight is a display cutoff, not a claimed show end.
 const digits = Object.fromEntries(['days','hours','minutes','seconds'].map(unit=>[unit,{}]));
 const clock = {hidden:true, querySelector(selector){return digits[selector.match(/"([^"']+)"/)[1]];}};
 const countdownStatus = {};
@@ -63,36 +64,51 @@ vm.runInContext(js.slice(js.indexOf('function refreshCountdown'),js.indexOf('ref
 context.refreshCountdown(Date.parse('2026-12-05T01:00:00Z'));
 assert.equal(clock.hidden,false);
 assert.equal(digits.days.textContent,'01');
-assert.equal(digits.hours.textContent,'01');
+assert.equal(digits.hours.textContent,'02');
 assert.equal(countdownStatus.textContent,'We take the stage in');
 assert.equal(featureNav.hidden,false);
-context.refreshCountdown(Date.parse('2026-12-06T01:59:59Z'));
+context.refreshCountdown(Date.parse('2026-12-06T02:59:59Z'));
 assert.equal(digits.seconds.textContent,'01');
 assert.equal(featured.hidden,false);
-context.refreshCountdown(Date.parse('2026-12-06T02:00:00Z'));
+context.refreshCountdown(Date.parse('2026-12-06T03:00:00Z'));
 assert.equal(clock.hidden,true);
 assert.equal(featured.hidden,false);
-assert.equal(countdownStatus.textContent,'On stage now · until 11:00 PM Central');
-assert.equal(hero.children[0].textContent,'On stage now');
+assert.equal(countdownStatus.textContent,'Show started · 9:00 PM Central');
+assert.equal(hero.children[0].textContent,'Show started');
+assert(hero.children[2].textContent.includes('Starts at 9:00 PM'));
 assert.equal(hero.href,'#show-5');
-context.refreshCountdown(Date.parse('2026-12-06T04:59:59Z'));
+context.refreshCountdown(Date.parse('2026-12-06T05:59:59Z'));
 assert.equal(featured.hidden,false);
 assert.equal(hero.href,'#show-5');
-context.refreshCountdown(Date.parse('2026-12-06T05:00:00Z'));
+context.refreshCountdown(Date.parse('2026-12-06T06:00:00Z'));
 assert.equal(featured.hidden,true);
 assert.equal(featureNav.hidden,true);
 assert.equal(hero.href,'#show-6');
+featured.dataset.featuredEnd = '2026-12-05T23:00:00-06:00';
+context.refreshCountdown(Date.parse('2026-12-06T03:00:00Z'));
+assert.equal(countdownStatus.textContent,'On stage now · until 11:00 PM Central');
+context.refreshCountdown(Date.parse('2026-12-06T05:00:00Z'));
+assert.equal(featured.hidden,true);
+delete featured.dataset.featuredEnd;
 const december = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#show-5');
 assert.equal(december.startDate,featured.dataset.featuredStart);
-assert.equal(december.endDate,featured.dataset.featuredEnd);
+assert.equal(december.endDate,undefined);
+assert.equal(featured.dataset.featuredEnd,undefined);
+assert.equal(december.startDate,'2026-12-05T21:00:00-06:00');
+assert(!html.includes('2026-12-05T23:00:00'));
+assert(!html.includes('8–11 PM'));
+assert(!html.includes('8:00 PM – 11:00 PM'));
 for (const card of cards) {
   const event = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#'+card.id);
   assert.equal(event.startDate,card.dataset.start);
   assert.equal(event.endDate,card.dataset.end);
 }
 const calendar=fs.readFileSync(path.join(root,'tru-country-december-5-2026.ics'),'utf8');
-assert(calendar.includes('DTSTART:20261206T020000Z'));
-assert(calendar.includes('DTEND:20261206T050000Z'));
+assert(calendar.includes('DTSTART:20261206T030000Z'));
+assert(!calendar.includes('DTEND:'));
+assert(!calendar.includes('DURATION:'));
+assert(calendar.includes('SEQUENCE:1'));
+assert(calendar.includes('starts at 9:00 PM Central.'));
 assert(calendar.includes('SUMMARY:The Usual Suspects - Tru Country New Lenox'));
 assert(calendar.includes('\r\n'));
 context.FormData = class { constructor(form){this.form=form;} get(key){return this.form[key];} };

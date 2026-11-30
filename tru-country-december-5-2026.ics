@@ -5,12 +5,13 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:usual-suspects-20261205@playtheusualsuspects.com
-DTSTAMP:20261118T180000Z
-DTSTART:20261206T020000Z
-DTEND:20261206T050000Z
+DTSTAMP:20261130T180000Z
+SEQUENCE:1
+DTSTART:20261206T030000Z
 SUMMARY:The Usual Suspects - Tru Country New Lenox
 LOCATION:Tru Country Bar & Grill\, 222 W Maple St\, New Lenox IL
-DESCRIPTION:Live music Saturday December 5\, 8-11 PM Central.
+DESCRIPTION:Live music Saturday December 5\, starts at 9:00 PM Central.
+ End time not specified.
 URL:https://playtheusualsuspects.com/#show-5
 STATUS:CONFIRMED
 END:VEVENT

@@ -14,9 +14,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && navList.cl
 // Explicit offsets preserve Central time for visitors in every timezone.
 function refreshShows(now = Date.now()) {
   const cards = [...document.querySelectorAll('.show-card[data-start]')].sort((a,b) => Date.parse(a.dataset.start) - Date.parse(b.dataset.start));
-  cards.forEach(card => { card.hidden = Date.parse(card.dataset.end) <= now; });
-  const featured = document.querySelector('[data-featured-end]');
-  if (featured) featured.hidden = Date.parse(featured.dataset.featuredEnd) <= now;
+  // A display cutoff retires start-only listings without inventing an event end.
+  cards.forEach(card => { card.hidden = Date.parse(card.dataset.end || card.dataset.hideAfter) <= now; });
+  const featured = document.querySelector('[data-featured-start]');
+  if (featured) featured.hidden = Date.parse(featured.dataset.featuredEnd || featured.dataset.featuredHideAfter) <= now;
   const next = cards.find(card => !card.hidden);
   const hero = document.getElementById('hero-next');
   hero.replaceChildren();
@@ -24,7 +25,7 @@ function refreshShows(now = Date.now()) {
   const title = document.createElement('strong'); const detail = document.createElement('span');
   if (next) {
     const playing = Date.parse(next.dataset.start) <= now;
-    label.textContent = playing ? 'On stage now' : 'Next show';
+    label.textContent = playing ? (next.dataset.end ? 'On stage now' : 'Show started') : 'Next show';
     const date = new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',month:'short',day:'numeric'}).format(new Date(next.dataset.start));
     title.textContent = date + ' · ' + next.querySelector('.show-venue').textContent.trim();
     detail.textContent = next.querySelector('.show-meta').textContent.split(' · ').slice(0,2).join(' · ') + ' CT →';
@@ -43,17 +44,18 @@ function refreshCountdown(now = Date.now()) {
   if (!featured) return;
   const start = Date.parse(featured.dataset.featuredStart);
   const end = Date.parse(featured.dataset.featuredEnd);
+  const hideAfter = Number.isFinite(end) ? end : Date.parse(featured.dataset.featuredHideAfter);
   const clock = document.getElementById('show-countdown');
   const status = document.getElementById('countdown-status');
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return;
-  const state = now >= end ? 'ended' : now >= start ? 'playing' : 'upcoming';
+  if (!Number.isFinite(start) || !Number.isFinite(hideAfter)) return;
+  const state = now >= hideAfter ? 'ended' : now >= start ? 'playing' : 'upcoming';
   featured.hidden = state === 'ended';
   clock.hidden = state !== 'upcoming';
   document.querySelectorAll('[data-featured-nav]').forEach(link => { link.hidden = state === 'ended'; });
   if (featured.dataset.countdownState !== state) {
     const labels = {
       upcoming: 'We take the stage in',
-      playing: 'On stage now · until ' + new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'}).format(new Date(end)) + ' Central',
+      playing: (Number.isFinite(end) ? 'On stage now · until ' : 'Show started · ') + new Intl.DateTimeFormat('en-US', {timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'}).format(new Date(Number.isFinite(end) ? end : start)) + ' Central',
       ended: 'Thanks for coming out!'
     };
     status.textContent = labels[state];

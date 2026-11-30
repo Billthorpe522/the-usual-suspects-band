@@ -42,7 +42,7 @@ Then visit `http://127.0.0.1:9141/index.html`.
 Built by [Brass Boot Studio](https://www.youtube.com/@brassbootstudio).
 ## September 2026 polish
 
-The main HTML remains the source for shows and band information. Each show card requires a unique `id`, `data-start`, and `data-end` in ISO format with the Central offset (-05:00 daylight time, -06:00 standard time). The hero picks the earliest unexpired card automatically, and ended shows disappear. Keep show cards in chronological order for readers without JavaScript. Update existing Event structured data when editing those dates.
+The main HTML remains the source for shows and band information. Each show card requires a unique `id` and `data-start`, plus either a confirmed `data-end` or a separate `data-hide-after` display cutoff in ISO format with the Central offset (-05:00 daylight time, -06:00 standard time). The hero picks the earliest unexpired card automatically, and ended shows disappear. Keep show cards in chronological order for readers without JavaScript. Update existing Event structured data when editing those dates.
 
 Add published single-song clips to `media.js`; examples cover YouTube and web-ready Pocket 3 MP4 exports. Empty lists render no placeholders. The Frankfort VFW full set remains the featured recording. Raw gig recordings do not belong in Git. Add actual new photos to `photos/` and link them in the gallery; native dialog enlargement supports Escape and returns focus to the photo.
 
@@ -60,6 +60,6 @@ Browser checks: 320, 390, 768, and 1799 pixel widths; no horizontal overflow. Mo
 
 ## December 5 feature
 
-The homepage features Tru Country Bar & Grill in New Lenox, Saturday, December 5, 2026, 8–11 PM Central, at 222 W Maple St. Bill requested this next-show feature on November 18; venue, address, phone and hours retain the existing published December listing.
+The homepage features Tru Country Bar & Grill in New Lenox, Saturday, December 5, 2026, starting at 9:00 PM Central, at 222 W Maple St. Bill corrected the start time on November 30 and confirmed there is no specified end time; venue, address and phone retain the existing listing.
 
-The countdown targets 8 PM CST, switches to live status at showtime, and hides the feature/navigation link at 11 PM. Its live status derives the end time from the feature timestamp. The next-show link then rolls forward to the January booking. The calendar, show card and Event metadata share the explicit -06:00 schedule. October and November cards and their Event metadata were removed from the current homepage; original flyers and calendars remain preserved in the repository.
+The countdown targets 9 PM CST and switches to "Show started" at showtime, without claiming an end time. A separate display cutoff retires the feature/navigation and card at midnight Central after the event date, then the next-show link rolls forward to January. This cutoff is not event metadata. The calendar and Event metadata contain only the confirmed start; the calendar omits DTEND and DURATION, retains the UID, and increments SEQUENCE for the correction. Calendar apps may supply their own default duration. October and November cards and their Event metadata were removed from the current homepage; original flyers and calendars remain preserved in the repository.
