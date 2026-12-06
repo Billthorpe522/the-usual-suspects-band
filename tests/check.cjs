@@ -18,7 +18,7 @@ const cards = [...html.matchAll(/<article class="show-card" id="([^"]+)"([^>]+)>
   id:m[1],dataset:Object.fromEntries([...m[2].matchAll(/data-([\w-]+)="([^"]+)"/g)].map(([,key,value])=>[key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),value])),hidden:false,
   querySelector(selector) { return {textContent: m[3].match(new RegExp('class="'+selector.slice(1)+'">([^<]+)'))[1]}; }
 }));
-assert.equal(cards.length, 3);
+assert.equal(cards.length, 4);
 cards.forEach(c=>assert(Date.parse(c.dataset.end || c.dataset.hideAfter)>Date.parse(c.dataset.start)));
 const frankfort = cards.find(c=>c.id==='show-7');
 const frankfortEvent = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#show-7');
@@ -50,6 +50,15 @@ assert.equal(hero.href,'#show-7');
 assert.equal(hero.children[0].textContent,'On stage now');
 assert.equal(frankfort.hidden,false);
 context.refreshShows(Date.parse('2027-04-04T03:30:00Z'));
+assert.equal(hero.href,'#show-8');
+assert.equal(hero.children[0].textContent,'Next show');
+context.refreshShows(Date.parse('2027-04-10T00:59:59Z'));
+assert.equal(hero.children[0].textContent,'Next show');
+context.refreshShows(Date.parse('2027-04-10T01:00:00Z'));
+assert.equal(hero.href,'#show-8');
+assert.equal(hero.children[0].textContent,'On stage now');
+assert(hero.children[2].textContent.includes('Friday · 8:00 PM – 11:00 PM'));
+context.refreshShows(Date.parse('2027-04-10T04:00:00Z'));
 assert.equal(hero.href,'#book');
 assert(cards.every(c=>c.hidden));
 // December 5 is CST: 9 PM local is December 6 at 03:00 UTC.
@@ -96,8 +105,15 @@ assert.equal(december.endDate,undefined);
 assert.equal(featured.dataset.featuredEnd,undefined);
 assert.equal(december.startDate,'2026-12-05T21:00:00-06:00');
 assert(!html.includes('2026-12-05T23:00:00'));
-assert(!html.includes('8–11 PM'));
-assert(!html.includes('8:00 PM – 11:00 PM'));
+const decemberCard = html.match(/<article class="show-card" id="show-5"[\s\S]*?<\/article>/)[0];
+assert(!decemberCard.includes('8–11 PM'));
+assert(!decemberCard.includes('8:00 PM – 11:00 PM'));
+const midtown = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#show-8');
+assert.equal(midtown.startDate,'2027-04-09T20:00:00-05:00');
+assert.equal(midtown.endDate,'2027-04-09T23:00:00-05:00');
+assert.equal(midtown.location.name,'Midtown Bar & Grill');
+assert.equal(midtown.location.address.streetAddress,'100 S State St');
+assert.equal(midtown.location.address.addressLocality,'Manhattan');
 for (const card of cards) {
   const event = schema['@graph'].find(e=>e['@id']==='https://playtheusualsuspects.com/#'+card.id);
   assert.equal(event.startDate,card.dataset.start);

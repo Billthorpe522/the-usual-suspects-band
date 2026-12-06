@@ -54,7 +54,7 @@ The companion `.rocks` repository has browser redirects ready for review. A true
 
 ## Validation and review
 
-Run `node tests/check.cjs` from this repository. Checks cover asset/anchor integrity, JSON-LD parsing, three upcoming show dates, Central-time show rollover including standard time, all-shows-ended fallback, countdown start/end boundaries, and booking draft encoding.
+Run `node tests/check.cjs` from this repository. Checks cover asset/anchor integrity, JSON-LD parsing, four scheduled show dates, Central-time show rollover including standard time, all-shows-ended fallback, countdown start/end boundaries, and booking draft encoding.
 
 Browser checks: 320, 390, 768, and 1799 pixel widths; no horizontal overflow. Mobile navigation opens and closes on selection. Photo dialog opens, closes with Escape, and returns focus. Empty booking form focuses the required name field. No booking emails or newsletter subscriptions were sent. YouTube rejects playback on this localhost preview; its original production embed URL and direct watch link remain intact. Verify playback after publication. New Pocket 3/song clips have not been supplied or invented.
 
@@ -63,3 +63,7 @@ Browser checks: 320, 390, 768, and 1799 pixel widths; no horizontal overflow. Mo
 The homepage features Tru Country Bar & Grill in New Lenox, Saturday, December 5, 2026, starting at 9:00 PM Central, at 222 W Maple St. Bill corrected the start time on November 30 and confirmed there is no specified end time; venue, address and phone retain the existing listing.
 
 The countdown targets 9 PM CST and switches to "Show started" at showtime, without claiming an end time. A separate display cutoff retires the feature/navigation and card at midnight Central after the event date, then the next-show link rolls forward to January. This cutoff is not event metadata. The calendar and Event metadata contain only the confirmed start; the calendar omits DTEND and DURATION, retains the UID, and increments SEQUENCE for the correction. Calendar apps may supply their own default duration. October and November cards and their Event metadata were removed from the current homepage; original flyers and calendars remain preserved in the repository.
+
+## April 9, 2027 Midtown show
+
+Bill supplied the April 9 booking and 8–11 PM time on December 5, 2026; the upcoming April was interpreted as 2027 (Friday). Midtown Bar & Grill and 100 S State St, Manhattan, IL 60442 were verified against https://midtownbarngrill.com/. The show card and Event metadata use America/Chicago daylight time (-05:00), with venue website and directions links. No cover charge or age restriction was supplied.
